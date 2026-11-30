@@ -540,8 +540,10 @@ class TestStockPickingCoverage(StockAccountTestCommon):
 
     def test_alert_views(self):
         picking = self.env["stock.picking"]
-        msg = picking.alert_views(str(self.company.id))
-        self.assertIn("unbilled dispatch guides", msg)
+        with patch.object(type(picking), "search_count", return_value=0):
+            self.assertFalse(picking.alert_views(str(self.company.id)))
+        with patch.object(type(picking), "search_count", return_value=2):
+            self.assertIn("2 unbilled dispatch guides", picking.alert_views(str(self.company.id)))
 
     # ── Partner required / assign / change ──
 

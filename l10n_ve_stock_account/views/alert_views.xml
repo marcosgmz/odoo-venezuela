@@ -2,13 +2,8 @@
   <template id="l10n_ve_stock_account.l10n_ve_stock_account_alert" name="Alert Banner" inherit_id="web.layout" active="True">
     <xpath expr="//body" position="inside">
 
-      <t t-set="result" t-value="request.httprequest.cookies"/>
-      <t t-set="company_ids_str" t-value="result.get('cids', '')"/>           
-      
-      <t t-set="env" t-value="request.env(context=ctx)" />
-      <t t-set="result" t-value="env['stock.picking'].sudo().alert_views(company_ids_str)"/>
-
-      <div>
+      <t t-if="request.session.uid and request.env.user._is_internal()">
+        <t t-set="result" t-value="request.env['stock.picking'].alert_views(request.httprequest.cookies.get('cids', ''))"/>
         <span id="oe_neutralize_banner"
           t-if="result"
           t-attf-style="
@@ -19,7 +14,7 @@
                 display: block;
                 font-size: 16px;">
         <t t-out="result"/> </span>
-      </div>
+      </t>
     </xpath>
     <xpath expr="//head">
       <meta name="robots" content="noindex,nofollow" />

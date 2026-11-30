@@ -1321,13 +1321,17 @@ class StockPicking(models.Model):
                 picking.message_post(body=f"Error en facturación automática: {str(e)}")
 
     def alert_views(self, company_ids_str):
+        if not self.env.user._is_internal() or not self.has_access("read"):
+            return ""
         company_ids = [
-            int(cid) for cid in str(company_ids_str).split(",") if cid.strip().isdigit()
-        ]
+            int(cid) for cid in str(company_ids_str).replace("-", ",").split(",") if cid.strip().isdigit()
+        ] or [self.env.company.id]
         domain = self._get_domain_for_return_picking()
         domain.append(("company_id", "in", company_ids))
 
-        pickings_combined = self.env["stock.picking"].sudo().search_count(domain)
+        pickings_combined = self.search_count(domain)
+        if not pickings_combined:
+            return ""
 
         today = date.today()
         taxpayer_type = self.env.company.taxpayer_type
